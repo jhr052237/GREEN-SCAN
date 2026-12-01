@@ -364,10 +364,10 @@
           '<div style="text-align:right"><div class="serif" style="font-size:22px">' + Math.round(W[k] * 100) + '%</div><div class="mute" style="font-size:11px">비중</div></div></div>' +
           '<div style="margin-top:10px">' + items[k].map(function (i) { return '<div style="display:flex;justify-content:space-between;font-size:13.5px;padding:7px 0;border-top:1px solid var(--line)"><span>' + esc(i.t) + '</span><b>' + i.max + '점</b></div>'; }).join('') + '</div></div>';
       }).join('') +
-      '<div class="in" style="padding:13px 15px;margin-top:16px;font-size:12.5px;color:var(--ink2)">비중(환경 45 · 사회 30 · 지배구조 25)은 시안이에요. 설문에서 소비자가 항목별로 중요하다고 답한 정도로 다시 정해요.</div>' +
+      '<div class="in" style="padding:13px 15px;margin-top:16px;font-size:12.5px;color:var(--ink2)">비중(환경 30 · 사회 30 · 지배구조 40)은 설문 83명이 항목별로 중요하다고 답한 정도로 정했어요. 종합 점수는 요약이고, 판정은 항목별 근거로 봐요.</div>' +
       '<div class="serif" style="font-size:19px;margin:26px 0 10px">이렇게 계산해요</div>' +
       '<a href="#/p/' + ex.id + '" class="up" style="display:block;padding:16px 18px;text-decoration:none"><div class="mute" style="font-size:12.5px">예시 · ' + esc(ex.brand) + ' ' + esc(ex.name) + '</div>' +
-      '<div style="font-size:14px;margin-top:8px;line-height:1.8">환경 <b>' + ex.E + '</b> × 45% = ' + (ex.E * W.E).toFixed(1) + '<br>사회 <b>' + ex.S + '</b> × 30% = ' + (ex.S * W.S).toFixed(1) + '<br>지배구조 <b>' + ex.G + '</b> × 25% = ' + (ex.G * W.G).toFixed(1) + '</div>' +
+      '<div style="font-size:14px;margin-top:8px;line-height:1.8">환경 <b>' + ex.E + '</b> × ' + Math.round(W.E * 100) + '% = ' + (ex.E * W.E).toFixed(1) + '<br>사회 <b>' + ex.S + '</b> × ' + Math.round(W.S * 100) + '% = ' + (ex.S * W.S).toFixed(1) + '<br>지배구조 <b>' + ex.G + '</b> × ' + Math.round(W.G * 100) + '% = ' + (ex.G * W.G).toFixed(1) + '</div>' +
       '<div class="serif" style="font-size:22px;margin-top:6px">= ' + ex.total + '점 <span style="font-size:14px;color:var(--forest)">' + grade(ex.total) + '</span></div>' +
       '<div class="ink2" style="font-size:12.5px;margin-top:6px">아직 확인 못 한 항목: ' + ex.items.filter(function (i) { return i.st === 'none'; }).map(function (i) { return esc(i.t); }).join(', ') + '. 근거가 확인되면 점수가 올라가요.</div></a>' +
       '<div class="serif" style="font-size:19px;margin:26px 0 10px">원칙 6가지</div>' +
@@ -448,7 +448,7 @@
   V.my = function () {
     return top('MY', 'My page') + '<div class="pad">' +
       '<div class="up" style="padding:18px;margin-top:6px;display:flex;gap:14px;align-items:center"><div class="fill circ" style="width:56px;height:56px">' + ic('user', 26, '#fff') + '</div><div style="flex:1"><div style="font-weight:800;font-size:16px">' + (st.logged ? '그린스캔 체험 회원' : '로그인 전') + '</div><div class="ink2" style="font-size:13px">기준: ' + (CRIT[st.crit] || '고르지 않음') + ' · ' + st.points + 'P</div></div>' + (st.logged ? '' : '<a href="#/login" class="pill fill" style="height:36px;padding:0 14px;font-weight:700;font-size:13px;text-decoration:none">로그인</a>') + '</div>' +
-      menu([['start', 'leaf', '내 기준 바꾸기', CRIT[st.crit] || ''], ['plus', 'spark', '그린스캔 플러스', '준비 중'], ['points', 'gift', '포인트·기부', st.points + 'P'], ['account', 'shield', '계정 · 보안', ''], ['@privacy', 'file', '개인정보 처리방침', ''], ['done', 'file', '설문 참여하기', '1분']]) +
+      menu([['start', 'leaf', '내 기준 바꾸기', CRIT[st.crit] || ''], ['points', 'gift', '포인트·기부', st.points + 'P'], ['account', 'shield', '계정 · 보안', ''], ['@privacy', 'file', '개인정보 처리방침', ''], ['done', 'file', '설문 참여하기', '1분']]) +
       '<p class="mute" style="font-size:11.5px;margin:16px 4px 0">체험 코드 ' + st.variant + ' · 이 체험판은 개인정보를 서버로 보내지 않아요.</p></div>';
   };
   function menu(list) {
@@ -548,7 +548,7 @@
       case 'guide': html = V.guide(); break;
       case 'points': html = V.points(); tab = 'points'; break;
       case 'my': html = V.my(); tab = 'my'; break;
-      case 'plus': html = V.plus(); break;
+      case 'plus': html = V.my(); break;
       case 'login': html = V.login(); break;
       case 'consent': html = V.consent(); break;
       case 'account': html = V.account(); break;
