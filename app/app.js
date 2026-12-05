@@ -1,5 +1,5 @@
 /* 그린스캔 체험판 (웹앱 프로토타입)
- * - 데이터: 실물 조사 26개 제품, 점수 v2 (포장에서 확인한 근거만)
+ * - 데이터: 실물 조사 42개 제품, 점수 v2 (포장에서 확인한 근거만)
  * - 개인정보: 아무것도 서버로 보내지 않아요. 기준·포인트는 이 브라우저(localStorage)에만 저장돼요.
  */
 (function () {
@@ -15,7 +15,13 @@
   var D = window.GS_DATA;
   var P = D.products;
   var byId = {}, byCode = {};
-  P.forEach(function (p) { byId[p.id] = p; if (p.barcode) byCode[p.barcode] = p; });
+  P.forEach(function (p) {
+    byId[p.id] = p;
+    if (!p.barcode) return;
+    byCode[p.barcode] = p;
+    // 미국 UPC(12자리)는 인식기가 앞에 0을 붙인 13자리로 읽기도 해서 두 형태 모두 등록
+    if (p.barcode.length === 12) byCode['0' + p.barcode] = p;
+  });
   var W = D.weights;
 
   // ───────── 상태
@@ -242,8 +248,8 @@
     var cat = q.get('c') || '전체';
     var cats = ['전체'].concat(Object.keys(D.catavg));
     var items = P.filter(function (p) { return cat === '전체' || p.cat === cat; }).slice().sort(function (a, b) { return b.total - a.total || b.cov - a.cov; });
-    return top('조사한 제품', 'All 26 products') + '<div class="pad">' +
-      h1('직접 사서', '하나씩 확인했어요.', 'Field survey · Nov 2026') +
+    return top('조사한 제품', 'All ' + P.length + ' products') + '<div class="pad">' +
+      h1('직접 사서', '하나씩 확인했어요.', 'Field survey · Nov–Dec 2026') +
       '<p class="ink2" style="font-size:13.5px;margin:10px 0 14px">창업지원금으로 산 ' + P.length + '개 제품의 상자·용기를 사진으로 확인했어요. 평균 ' + Math.round(D.avg) + '점' + (cat !== '전체' ? ', ' + esc(cat) + ' 평균 ' + Math.round(D.catavg[cat]) + '점' : '') + '이에요.</p>' +
       '<div class="hscroll">' + cats.map(function (c) { return '<a href="#/list?c=' + encodeURIComponent(c) + '" class="pill ' + (c === cat ? 'fill' : 'ups') + '" style="height:34px;padding:0 14px;font-size:13px;font-weight:700;text-decoration:none">' + esc(c) + '</a>'; }).join('') + '</div>' +
       '<div style="margin-top:16px">' + items.map(row).join('') + '</div></div>';
@@ -297,7 +303,7 @@
       '<div class="en">' + (st.variant === 'B' ? 'Step 1 · ESG evidence score' : 'ESG evidence score') + '</div>' +
       '<div style="display:flex;gap:16px;align-items:center;margin-top:6px">' + gauge(p.total, 132) +
       '<div style="flex:1;font-size:13px"><div style="font-weight:800;font-size:14px">확인한 근거 ' + p.cov + ' / ' + p.n + '개</div>' +
-      '<div class="ink2" style="margin-top:6px">26개 평균 ' + Math.round(D.avg) + '점보다 <b style="color:var(--forest)">' + (diff >= 0 ? '+' + diff : diff) + '</b></div>' +
+      '<div class="ink2" style="margin-top:6px">' + P.length + '개 평균 ' + Math.round(D.avg) + '점보다 <b style="color:var(--forest)">' + (diff >= 0 ? '+' + diff : diff) + '</b></div>' +
       '<div class="ink2">같은 ' + esc(p.cat) + ' 평균 ' + catAvg + '점</div>' +
       '<a class="link" href="#/criteria" style="margin-top:8px;font-size:12.5px">점수 기준' + ic('next', 13) + '</a></div></div>' +
       (p.total === 0 ? '<div class="in" style="padding:11px 13px;margin-top:12px;font-size:12.5px;color:var(--ink2)">0점은 \'나쁜 제품\'이 아니라 포장에서 <b>확인할 근거가 없다</b>는 뜻이에요.</div>' : '') +
